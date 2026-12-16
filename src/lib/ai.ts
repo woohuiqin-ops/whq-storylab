@@ -3,7 +3,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const client = new Anthropic();
-const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
+// Claude Haiku 5.5 is the lowest-cost model and the default. Set AI_MODEL to
+// claude-sonnet-5-5 or claude-opus-5-5 for richer feedback at a higher cost.
+const MODEL = process.env.AI_MODEL || "claude-haiku-5-5";
+// Server-side refusal fallbacks are only offered on the larger models.
+const SUPPORTS_FALLBACKS = /^claude-(opus|sonnet|fable)-/.test(MODEL);
 
 const BASE_RULES = `You are a friendly writing coach inside StoryLab, an app where students (mostly under 18) plan and write their own novel or comic, one chapter a week.
 Rules:
@@ -26,8 +30,9 @@ export async function askCoach(opts: {
   const response = await client.beta.messages.create({
     model: MODEL,
     max_tokens: opts.maxTokens ?? 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...(SUPPORTS_FALLBACKS
+      ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+      : {}),
     output_config: { effort: opts.effort ?? "low" },
     system: `${BASE_RULES}\n\n${opts.instructions}`,
     messages: [{ role: "user", content: opts.input }],

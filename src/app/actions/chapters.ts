@@ -67,7 +67,7 @@ export async function submitChapter(number: number, content: string): Promise<{ 
     review = await askCoach({
       userId: me.id,
       kind: "chapter_review",
-      effort: "medium",
+      effort: "high",
       maxTokens: 8000,
       instructions: `Review one chapter of the student's ${isComic ? "comic script" : "novel"}. Structure your feedback exactly like this:
 **What works well** – 2 or 3 specific strengths, quoting short phrases from the chapter.
