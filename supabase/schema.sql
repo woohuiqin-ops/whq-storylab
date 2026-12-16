@@ -210,3 +210,18 @@ $$;
 
 create trigger books_status_guard before update of status on public.books
   for each row execute function public.guard_book_status();
+
+-- Permissions (also in 002_grants.sql for projects set up before it existed)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+revoke all on all tables in schema public from anon;
+revoke execute on all functions in schema public from anon, public;
+grant execute on function public.join_group(text) to authenticated;
+grant execute on function public.set_due_dates(uuid, date) to authenticated;
+grant execute on function public.is_teacher() to authenticated;
+grant execute on function public.teaches_book(uuid) to authenticated;
+grant execute on function public.owns_book(uuid) to authenticated;
+grant execute on function public.in_group(uuid) to authenticated;
+grant execute on function public.teaches_group(uuid) to authenticated;
