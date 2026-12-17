@@ -20,7 +20,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 
   // Accounts are created on the server so students don't need to confirm an email.
   const admin = createAdminClient();
-  const { error } = await admin.auth.admin.createUser({
+  const { data: created, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
@@ -34,6 +34,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
         : "We couldn't create your account. Please try again.",
     };
   }
+
+  // Supabase adds app_metadata after the sign-up trigger has already created the
+  // profile, so set the name and role here with the service key.
+  const { error: profileError } = await admin
+    .from("profiles")
+    .upsert({ id: created.user.id, full_name: fullName, role: isTeacher ? "teacher" : "student" });
+  if (profileError) return { error: "Your account was created, but setting it up failed. Please contact WHQ Learning Hub." };
 
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });

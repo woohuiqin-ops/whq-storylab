@@ -225,3 +225,7 @@ grant execute on function public.teaches_book(uuid) to authenticated;
 grant execute on function public.owns_book(uuid) to authenticated;
 grant execute on function public.in_group(uuid) to authenticated;
 grant execute on function public.teaches_group(uuid) to authenticated;
+
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
