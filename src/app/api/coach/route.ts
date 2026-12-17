@@ -1,0 +1,56 @@
+import { createClient } from "@/lib/supabase/server";
+import { streamCoach } from "@/lib/ai";
+import { FIELD_HELP, type Plan, type PlanField } from "@/lib/plan";
+import { finishReview, prepareReview } from "@/lib/review";
+
+// Allow the AI answer time to stream on platforms that support longer requests.
+export const maxDuration = 60;
+
+type Body =
+  | { kind: "idea"; field: PlanField; plan: Plan }
+  | { kind: "review"; number: number; content: string };
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return new Response("Please sign in again.", { status: 401 });
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  if (profile?.role !== "student") return new Response("Only students can ask the coach.", { status: 403 });
+
+  const body = (await request.json()) as Body;
+  const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
+
+  if (body.kind === "idea") {
+    if (!(body.field in FIELD_HELP)) return new Response("Unknown field.", { status: 400 });
+    const plan = body.plan;
+    const lines = [
+      `Format: ${plan.format}`,
+      `Title: ${plan.title || "(not yet)"}`,
+      `Genre: ${plan.genre || "(not yet)"}`,
+      `Plot: ${plan.plot || "(not yet)"}`,
+      `Characters: ${plan.characters || "(not yet)"}`,
+      `Settings: ${plan.settings || "(not yet)"}`,
+      `Number of chapters: ${plan.chapter_count}`,
+      `Chapter outline so far: ${plan.outline.filter(Boolean).join(" | ") || "(not yet)"}`,
+    ];
+    const stream = streamCoach({
+      userId: user.id,
+      kind: `plan:${body.field}`,
+      maxTokens: 3000,
+      instructions: `The student is planning their book and asked for ideas about the ${body.field}. ${FIELD_HELP[body.field]} Keep the answer under 200 words. The student will choose what to use.`,
+      input: `Here is my book plan so far:\n${lines.join("\n")}`,
+    });
+    return new Response(stream, { headers });
+  }
+
+  if (body.kind === "review") {
+    const prepared = await prepareReview(user.id, Number(body.number), String(body.content ?? ""));
+    if ("error" in prepared) return new Response(prepared.error, { status: 400 });
+    const stream = streamCoach(prepared.request, (text) => finishReview(prepared.chapterId, text));
+    return new Response(stream, { headers });
+  }
+
+  return new Response("Unknown request.", { status: 400 });
+}

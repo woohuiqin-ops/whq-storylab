@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { markFinal, saveChapter, submitChapter } from "@/app/actions/chapters";
+import { markFinal, saveChapter } from "@/app/actions/chapters";
+import { callCoach } from "@/lib/coach-client";
 import { ChapterStatus } from "@/components/status";
 
 type Props = {
@@ -58,16 +59,24 @@ export function ChapterEditor(p: Props) {
   const unit = p.isComic ? "panels" : "words";
   const pct = Math.min(100, Math.round((count / Math.max(p.target, 1)) * 100));
 
+  const [liveReview, setLiveReview] = useState<string | null>(null);
+
   function askReview() {
     setError(undefined);
+    setLiveReview("");
     startReview(async () => {
-      const r = await submitChapter(p.number, content);
-      if (r.error) setError(r.error);
-      last.current = content;
-      setSaveState("saved");
-      router.refresh();
+      try {
+        await callCoach({ kind: "review", number: p.number, content }, setLiveReview);
+        last.current = content;
+        setSaveState("saved");
+        router.refresh();
+      } catch (e) {
+        setLiveReview(null);
+        setError(e instanceof Error ? e.message : "The AI coach is not available right now.");
+      }
     });
   }
+  const shownReview = reviewing || liveReview ? liveReview : p.review;
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -126,9 +135,10 @@ export function ChapterEditor(p: Props) {
         </div>
         <div className="card text-sm">
           <h2 className="font-semibold">AI coach review</h2>
-          {p.review ? (
-            <div className="mt-2 whitespace-pre-wrap leading-relaxed">{p.review}</div>
-          ) : (
+          {reviewing && !shownReview && <p className="mt-2 animate-pulse text-stone-500">The coach is reading your chapter…</p>}
+          {shownReview ? (
+            <div className="mt-2 whitespace-pre-wrap leading-relaxed">{shownReview}</div>
+          ) : reviewing ? null : (
             <p className="mt-1 text-stone-600">Submit your chapter to get feedback. You can revise and ask again as often as you like.</p>
           )}
         </div>

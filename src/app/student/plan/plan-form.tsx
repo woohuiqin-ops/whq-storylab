@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { savePlan, suggestIdeas } from "@/app/actions/student";
+import { savePlan } from "@/app/actions/student";
+import { callCoach } from "@/lib/coach-client";
 import type { Plan, PlanField } from "@/lib/plan";
 
 const FIELDS: { key: Exclude<PlanField, "outline">; label: string; hint: string; rows: number }[] = [
@@ -36,9 +37,9 @@ export function PlanForm({ initial, editable }: { initial: Plan; editable: boole
     setAsking(field);
     setIdeas(null);
     try {
-      setIdeas({ field, text: await suggestIdeas(field, plan) });
-    } catch {
-      setIdeas({ field, text: "The AI coach is not available right now. Please try again in a minute." });
+      await callCoach({ kind: "idea", field, plan }, (text) => setIdeas({ field, text }));
+    } catch (e) {
+      setIdeas({ field, text: e instanceof Error ? e.message : "The AI coach is not available right now." });
     } finally {
       setAsking(null);
     }
@@ -172,8 +173,8 @@ export function PlanForm({ initial, editable }: { initial: Plan; editable: boole
               Click <strong>✨ Get AI ideas</strong> next to any part of your plan. The coach gives ideas; you decide what to use.
             </p>
           )}
-          {asking && <p className="mt-2 animate-pulse text-sm text-stone-500">Thinking about your {asking}…</p>}
-          {ideas && (
+          {asking && !ideas?.text && <p className="mt-2 animate-pulse text-sm text-stone-500">Thinking about your {asking}…</p>}
+          {ideas && ideas.text && (
             <>
               <p className="mt-1 text-xs uppercase tracking-wide text-stone-500">Ideas for your {ideas.field}</p>
               <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{ideas.text}</div>

@@ -3,9 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import { askCoach } from "@/lib/ai";
 import { createClient } from "@/lib/supabase/server";
-import { FIELD_HELP, type Plan, type PlanField } from "@/lib/plan";
+import type { Plan } from "@/lib/plan";
 
 export async function joinClass(_prev: { error?: string } | undefined, formData: FormData) {
   await requireProfile("student");
@@ -96,26 +95,6 @@ export async function savePlan(plan: Plan, submit: boolean): Promise<{ error?: s
   revalidatePath("/student");
   revalidatePath("/student/plan");
   return {};
-}
-
-export async function suggestIdeas(field: PlanField, plan: Plan): Promise<string> {
-  const me = await requireProfile("student");
-  const lines = [
-    `Format: ${plan.format}`,
-    `Title: ${plan.title || "(not yet)"}`,
-    `Genre: ${plan.genre || "(not yet)"}`,
-    `Plot: ${plan.plot || "(not yet)"}`,
-    `Characters: ${plan.characters || "(not yet)"}`,
-    `Settings: ${plan.settings || "(not yet)"}`,
-    `Number of chapters: ${plan.chapter_count}`,
-    `Chapter outline so far: ${plan.outline.filter(Boolean).join(" | ") || "(not yet)"}`,
-  ];
-  return askCoach({
-    userId: me.id,
-    kind: `plan:${field}`,
-    instructions: `The student is planning their book and asked for ideas about the ${field}. ${FIELD_HELP[field]} Keep the answer under 200 words. The student will choose what to use.`,
-    input: `Here is my book plan so far:\n${lines.join("\n")}`,
-  });
 }
 
 export async function addStudentComment(bookId: string, body: string, chapterId?: string) {
