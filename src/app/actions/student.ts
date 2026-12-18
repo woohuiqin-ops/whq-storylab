@@ -20,6 +20,9 @@ export async function startBook(formData: FormData) {
   const me = await requireProfile("student");
   const supabase = await createClient();
   const format = formData.get("format") === "comic" ? "comic" : "novel";
+  // A double click or a second tab must not create a second, empty book.
+  const { data: existing } = await supabase.from("books").select("id").eq("student_id", me.id).limit(1).maybeSingle();
+  if (existing) redirect("/student/plan");
   const { data: membership } = await supabase
     .from("group_members")
     .select("group_id")

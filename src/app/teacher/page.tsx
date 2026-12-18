@@ -44,6 +44,9 @@ async function TeacherHome() {
         .from("books")
         .select("id, student_id, title, format, status, chapter_count, chapters(status, due_date)")
         .in("group_id", groupIds)
+        // Newest first, so a student who started more than once shows their current book
+        // (the same one they see on their own dashboard).
+        .order("created_at", { ascending: false })
     : { data: [] };
 
   const today = new Date().toISOString().slice(0, 10);

@@ -26,13 +26,20 @@ async function BookView({ params }: { params: Promise<{ id: string }> }) {
     .maybeSingle();
   if (!book) notFound();
 
-  const [{ data: chapters }, { data: comments }] = await Promise.all([
+  const [{ data: chapters }, { data: comments }, { data: latest }] = await Promise.all([
     supabase.from("chapters").select("id, number, summary, status, due_date").eq("book_id", id).order("number"),
     supabase
       .from("comments")
       .select("id, body, created_at, chapter_id, profiles(full_name)")
       .eq("book_id", id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("books")
+      .select("id")
+      .eq("student_id", book.student_id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const student = (book.profiles as { full_name: string } | null)?.full_name ?? "Student";
@@ -62,6 +69,13 @@ async function BookView({ params }: { params: Promise<{ id: string }> }) {
             {p && <span className={`badge ${p.cls}`}>{p.label}</span>}
           </div>
         </div>
+
+        {latest && latest.id !== id && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            This is an older book. {student} is working on a newer one.{" "}
+            <Link href={`/teacher/book/${latest.id}`} className="font-semibold underline">Open the current book</Link>
+          </p>
+        )}
 
         {book.status === "plan_submitted" && (
           <section className="card space-y-3 border-sky-300 bg-sky-50">
