@@ -76,9 +76,14 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   const h = await headers();
   const origin = h.get("origin") ?? `https://${h.get("host")}`;
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/confirm?next=/reset-password`,
   });
+  if (error) {
+    // Shown in the Netlify function log; the student sees the same message either way.
+    console.error("Password reset email failed", error.status, error.code, error.message);
+    if (error.status === 429) return { error: "Too many reset emails were sent just now. Please wait a few minutes and try again." };
+  }
   // Same answer whether or not the email has an account, so nobody can probe for accounts.
   return { ok: "If that email has an account, we've sent a link to reset the password. Check your inbox and spam folder." };
 }
