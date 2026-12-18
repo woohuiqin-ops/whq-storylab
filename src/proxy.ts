@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPrivate = path.startsWith("/student") || path.startsWith("/teacher");
+  const isPrivate = path.startsWith("/student") || path.startsWith("/teacher") || path.startsWith("/book");
   if (!user && isPrivate) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

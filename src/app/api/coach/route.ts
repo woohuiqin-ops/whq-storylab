@@ -8,7 +8,8 @@ export const maxDuration = 60;
 
 type Body =
   | { kind: "idea"; field: PlanField; plan: Plan }
-  | { kind: "review"; number: number; content: string };
+  | { kind: "review"; number: number; content: string }
+  | { kind: "blurb" };
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -49,6 +50,27 @@ export async function POST(request: Request) {
     const prepared = await prepareReview(user.id, Number(body.number), String(body.content ?? ""));
     if ("error" in prepared) return new Response(prepared.error, { status: 400 });
     const stream = streamCoach(prepared.request, (text) => finishReview(prepared.chapterId, text));
+    return new Response(stream, { headers });
+  }
+
+  if (body.kind === "blurb") {
+    const { data: book } = await supabase
+      .from("books")
+      .select("id, title, genre, plot, characters, format")
+      .eq("student_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+    if (!book) return new Response("No book found.", { status: 400 });
+    const { data: chapters } = await supabase.from("chapters").select("number, summary").eq("book_id", book.id).order("number");
+    const stream = streamCoach({
+      userId: user.id,
+      kind: "blurb",
+      maxTokens: 2000,
+      instructions:
+        "Help the student write the back-cover blurb for their finished book. Give 2 short options (60 to 90 words each), labelled Option 1 and Option 2. Hook the reader with the main character and the central problem, and don't reveal the ending. The student will choose one and edit it.",
+      input: `Title: ${book.title}\nGenre: ${book.genre}\nFormat: ${book.format}\nPlot: ${book.plot}\nCharacters: ${book.characters}\nChapters:\n${(chapters ?? []).map((c) => `${c.number}. ${c.summary}`).join("\n")}`,
+    });
     return new Response(stream, { headers });
   }
 

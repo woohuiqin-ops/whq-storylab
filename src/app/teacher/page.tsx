@@ -71,7 +71,7 @@ async function TeacherHome() {
         done: chapters.filter((c) => ["submitted", "reviewed", "final"].includes(c.status)).length,
         total: book?.chapter_count ?? 0,
         pace: p,
-        sort: p?.key === "behind" ? 0 : book?.status === "plan_submitted" ? 1 : p?.key === "soon" ? 2 : 3,
+        sort: p?.key === "behind" ? 0 : book?.status === "plan_submitted" || book?.status === "book_submitted" ? 1 : p?.key === "soon" ? 2 : 3,
       });
     }
   }

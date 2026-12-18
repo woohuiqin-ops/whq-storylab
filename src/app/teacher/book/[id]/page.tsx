@@ -5,7 +5,7 @@ import { Header } from "@/components/header";
 import { BookStatus, ChapterStatus, pace } from "@/components/status";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { addTeacherComment, approvePlan, returnPlan } from "@/app/actions/teacher";
+import { addTeacherComment, approveBook, approvePlan, returnBook, returnPlan } from "@/app/actions/teacher";
 
 export default function TeacherBookPage({ params }: PageProps<"/teacher/book/[id]">) {
   return (
@@ -78,6 +78,35 @@ async function BookView({ params }: { params: Promise<{ id: string }> }) {
               <textarea name="note" className="input" rows={3} placeholder="Or send it back with a note on what to improve…" />
               <button className="btn-secondary">Send back with note</button>
             </form>
+          </section>
+        )}
+
+        {book.status === "book_submitted" && (
+          <section className="card space-y-3 border-sky-300 bg-sky-50">
+            <h2 className="font-semibold">This book is waiting for your final approval</h2>
+            <p className="text-sm text-stone-700">
+              Read the preview first. Approving lets {student} download the e-book. It does not publish it anywhere.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/book/${id}/print`} target="_blank" className="btn-secondary">Preview the book</Link>
+              <form action={approveBook.bind(null, id)}>
+                <button className="btn">Approve book</button>
+              </form>
+            </div>
+            <form action={returnBook.bind(null, id)} className="space-y-2">
+              <textarea name="note" className="input" rows={3} placeholder="Or send it back with a note on what to fix…" />
+              <button className="btn-secondary">Send back with note</button>
+            </form>
+          </section>
+        )}
+
+        {["finishing", "complete"].includes(book.status) && (
+          <section className="card flex flex-wrap items-center gap-3">
+            <p className="text-sm text-stone-700">
+              {book.status === "complete" ? "Book approved." : `${student} is adding the cover and finishing touches.`}
+            </p>
+            <Link href={`/book/${id}/print`} target="_blank" className="btn-secondary">Preview the book</Link>
+            {book.status === "complete" && <a href={`/api/book/${id}/epub`} className="btn-secondary">Download EPUB</a>}
           </section>
         )}
 

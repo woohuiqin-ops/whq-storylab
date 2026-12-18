@@ -3,6 +3,7 @@ const BOOK: Record<string, [string, string]> = {
   plan_submitted: ["Plan waiting for teacher", "bg-sky-100 text-sky-800"],
   writing: ["Writing", "bg-navy-100 text-navy-800"],
   finishing: ["Finishing", "bg-violet-100 text-violet-800"],
+  book_submitted: ["Book waiting for teacher", "bg-sky-100 text-sky-800"],
   complete: ["Complete", "bg-emerald-100 text-emerald-800"],
 };
 

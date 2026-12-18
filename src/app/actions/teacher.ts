@@ -78,3 +78,25 @@ export async function deleteGroup(groupId: string): Promise<{ error?: string }> 
   revalidatePath("/teacher");
   return {};
 }
+
+export async function approveBook(bookId: string) {
+  await requireProfile("teacher");
+  const supabase = await createClient();
+  await supabase
+    .from("books")
+    .update({ status: "complete", approved_at: new Date().toISOString() })
+    .eq("id", bookId)
+    .eq("status", "book_submitted");
+  revalidatePath(`/teacher/book/${bookId}`, "layout");
+  revalidatePath("/teacher");
+}
+
+export async function returnBook(bookId: string, formData: FormData) {
+  const me = await requireProfile("teacher");
+  const note = String(formData.get("note") ?? "").trim();
+  const supabase = await createClient();
+  await supabase.from("books").update({ status: "finishing" }).eq("id", bookId).eq("status", "book_submitted");
+  if (note) await supabase.from("comments").insert({ book_id: bookId, author_id: me.id, body: note });
+  revalidatePath(`/teacher/book/${bookId}`, "layout");
+  revalidatePath("/teacher");
+}

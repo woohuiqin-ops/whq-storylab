@@ -100,9 +100,25 @@ async function StudentHome() {
                 {doneCount} of {book.chapter_count} chapters submitted. One chapter is due each week from {book.start_date}.
               </p>
             )}
-            <Link href="/student/plan" className="btn-secondary">
-              {book.status === "planning" ? "Work on my plan" : "View my plan"}
-            </Link>
+            {book.status === "finishing" && (
+              <p className="text-sm text-stone-600">All chapters are final. Choose a cover and add the finishing touches.</p>
+            )}
+            {book.status === "book_submitted" && (
+              <p className="text-sm text-stone-600">Your finished book is with your teacher for final approval.</p>
+            )}
+            {book.status === "complete" && (
+              <p className="text-sm text-stone-600">Your teacher approved your book. You can download it now.</p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              {["finishing", "book_submitted", "complete"].includes(book.status) && (
+                <Link href="/student/finish" className="btn-gold">
+                  {book.status === "complete" ? "Download my book" : "Finish my book"}
+                </Link>
+              )}
+              <Link href="/student/plan" className="btn-secondary">
+                {book.status === "planning" ? "Work on my plan" : "View my plan"}
+              </Link>
+            </div>
           </section>
         )}
 
@@ -120,7 +136,7 @@ async function StudentHome() {
           </section>
         )}
 
-        {book && ["writing", "finishing", "complete"].includes(book.status) && chapters && (
+        {book && ["writing", "finishing", "book_submitted", "complete"].includes(book.status) && chapters && (
           <section className="card">
             <h2 className="mb-3 font-semibold">Chapters</h2>
             <ul className="divide-y divide-stone-100">
