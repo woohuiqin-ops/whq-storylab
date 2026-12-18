@@ -1,7 +1,7 @@
 const BOOK: Record<string, [string, string]> = {
   planning: ["Planning", "bg-amber-100 text-amber-800"],
   plan_submitted: ["Plan waiting for teacher", "bg-sky-100 text-sky-800"],
-  writing: ["Writing", "bg-indigo-100 text-indigo-800"],
+  writing: ["Writing", "bg-navy-100 text-navy-800"],
   finishing: ["Finishing", "bg-violet-100 text-violet-800"],
   complete: ["Complete", "bg-emerald-100 text-emerald-800"],
 };
@@ -10,7 +10,7 @@ const CHAPTER: Record<string, [string, string]> = {
   not_started: ["Not started", "bg-stone-100 text-stone-700"],
   drafting: ["Drafting", "bg-amber-100 text-amber-800"],
   submitted: ["Submitted", "bg-sky-100 text-sky-800"],
-  reviewed: ["Reviewed", "bg-indigo-100 text-indigo-800"],
+  reviewed: ["Reviewed", "bg-navy-100 text-navy-800"],
   final: ["Final", "bg-emerald-100 text-emerald-800"],
 };
 

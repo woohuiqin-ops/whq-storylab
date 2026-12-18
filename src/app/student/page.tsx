@@ -62,12 +62,12 @@ async function StudentHome() {
             <h2 className="text-lg font-semibold">Start your book</h2>
             <p className="text-sm text-stone-600">What would you like to create?</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="cursor-pointer rounded-xl border border-stone-300 p-4 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
+              <label className="cursor-pointer rounded-xl border border-stone-300 p-4 has-[:checked]:border-navy-500 has-[:checked]:bg-navy-50">
                 <input type="radio" name="format" value="novel" defaultChecked className="sr-only" />
                 <span className="font-semibold">A book or novel</span>
                 <span className="mt-1 block text-sm text-stone-600">Chapters of prose, with optional illustrations.</span>
               </label>
-              <label className="cursor-pointer rounded-xl border border-stone-300 p-4 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
+              <label className="cursor-pointer rounded-xl border border-stone-300 p-4 has-[:checked]:border-navy-500 has-[:checked]:bg-navy-50">
                 <input type="radio" name="format" value="comic" className="sr-only" />
                 <span className="font-semibold">A comic</span>
                 <span className="mt-1 block text-sm text-stone-600">Write panel scripts; AI can draw the artwork at the end.</span>
@@ -127,7 +127,7 @@ async function StudentHome() {
               {chapters.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <Link href={`/student/chapter/${c.number}`} className="hover:underline">
-                    <strong className="text-indigo-700">Chapter {c.number}</strong>
+                    <strong className="text-navy-700">Chapter {c.number}</strong>
                     {c.summary && <span className="text-stone-600"> · {c.summary}</span>}
                   </Link>
                   <span className="flex shrink-0 items-center gap-2">

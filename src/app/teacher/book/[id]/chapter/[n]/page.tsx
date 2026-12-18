@@ -40,7 +40,7 @@ async function ChapterView({ params }: { params: Promise<{ id: string; n: string
     <>
       <Header name={me.full_name} role="teacher" />
       <main className="mx-auto w-full max-w-6xl px-4 py-8">
-        <Link href={`/teacher/book/${id}`} className="text-sm text-indigo-700 underline">← {book.title || "Book"} by {student}</Link>
+        <Link href={`/teacher/book/${id}`} className="text-sm text-navy-700 underline">← {book.title || "Book"} by {student}</Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold">Chapter {chapter.number}</h1>
           <span className="flex items-center gap-2 text-sm">

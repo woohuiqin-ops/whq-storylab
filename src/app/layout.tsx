@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-stone-50 text-stone-900">
+      <body className="min-h-full flex flex-col bg-cream text-stone-900">
         {children}
-        <footer className="mt-auto py-6 text-center text-xs text-stone-500">
+        <footer className="mt-auto border-t border-stone-200 py-6 text-center text-xs text-stone-500">
           © WHQ Learning Hub. All rights reserved.
         </footer>
       </body>

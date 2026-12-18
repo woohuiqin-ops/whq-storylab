@@ -108,7 +108,7 @@ async function TeacherHome() {
                 {rows.map((r) => (
                   <tr key={r.studentId + r.className} className="hover:bg-stone-50">
                     <td className="px-4 py-3 font-medium">
-                      {r.bookId ? <Link href={`/teacher/book/${r.bookId}`} className="text-indigo-700 underline">{r.name}</Link> : r.name}
+                      {r.bookId ? <Link href={`/teacher/book/${r.bookId}`} className="text-navy-700 underline">{r.name}</Link> : r.name}
                     </td>
                     <td className="px-4 py-3 text-stone-600">{r.className}</td>
                     <td className="px-4 py-3">

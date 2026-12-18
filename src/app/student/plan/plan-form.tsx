@@ -73,7 +73,7 @@ export function PlanForm({ initial, editable }: { initial: Plan; editable: boole
 
   const askButton = (field: PlanField) =>
     editable && (
-      <button type="button" className="text-xs font-semibold text-indigo-700 hover:underline disabled:opacity-50" onClick={() => ask(field)} disabled={asking !== null}>
+      <button type="button" className="text-xs font-semibold text-gold-600 hover:underline disabled:opacity-50" onClick={() => ask(field)} disabled={asking !== null}>
         {asking === field ? "Thinking…" : "✨ Get AI ideas"}
       </button>
     );

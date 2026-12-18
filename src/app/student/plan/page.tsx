@@ -50,7 +50,7 @@ async function PlanLoader() {
     <>
       <Header name={me.full_name} role="student" />
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
-        <Link href="/student" className="text-sm text-indigo-700 underline">← Back</Link>
+        <Link href="/student" className="text-sm text-navy-700 underline">← Back</Link>
         <h1 className="mt-2 text-2xl font-bold">My book plan</h1>
         <PlanForm initial={plan} editable={book.status === "planning"} />
       </main>

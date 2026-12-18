@@ -38,7 +38,7 @@ export function ClassRow({ id, name, code, students }: { id: string; name: strin
           <span>{name} · {students} {students === 1 ? "student" : "students"}</span>
           <span className="flex items-center gap-3">
             <span>Code: <strong className="font-mono tracking-wider">{code}</strong></span>
-            <button className="text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setMode("edit")}>Rename</button>
+            <button className="text-xs font-semibold text-navy-700 hover:underline" onClick={() => setMode("edit")}>Rename</button>
             <button className="text-xs font-semibold text-red-700 hover:underline" onClick={() => setMode("delete")}>Delete</button>
           </span>
         </div>

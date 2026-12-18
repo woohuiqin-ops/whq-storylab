@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand";
 import { useActionState, useState } from "react";
 import { signUp } from "@/app/actions/auth";
 
@@ -9,7 +10,7 @@ export default function SignupPage() {
   const [role, setRole] = useState<"student" | "teacher">("student");
   return (
     <main className="mx-auto w-full max-w-sm px-4 py-16">
-      <Link href="/" className="text-lg font-bold text-indigo-700">StoryLab <span className="font-normal text-stone-500">by WHQ</span></Link>
+      <BrandLogo />
       <form action={action} className="card mt-6 space-y-4">
         <h1 className="text-xl font-semibold">Create an account</h1>
         <div className="grid grid-cols-2 gap-2">
@@ -47,7 +48,7 @@ export default function SignupPage() {
         {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
         <button className="btn w-full" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
         <p className="text-center text-sm text-stone-600">
-          Already have an account? <Link href="/login" className="text-indigo-700 underline">Sign in</Link>
+          Already have an account? <Link href="/login" className="text-navy-700 underline">Sign in</Link>
         </p>
       </form>
     </main>

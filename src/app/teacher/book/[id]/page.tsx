@@ -51,7 +51,7 @@ async function BookView({ params }: { params: Promise<{ id: string }> }) {
     <>
       <Header name={me.full_name} role="teacher" />
       <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-        <Link href="/teacher" className="text-sm text-indigo-700 underline">← All students</Link>
+        <Link href="/teacher" className="text-sm text-navy-700 underline">← All students</Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">{book.title || "Untitled book"}</h1>
@@ -96,7 +96,7 @@ async function BookView({ params }: { params: Promise<{ id: string }> }) {
           <ul className="divide-y divide-stone-100">
             {(chapters ?? []).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <Link href={`/teacher/book/${id}/chapter/${c.number}`} className="hover:underline"><strong className="text-indigo-700">Chapter {c.number}</strong>{c.summary && <span className="text-stone-600"> · {c.summary}</span>}</Link>
+                <Link href={`/teacher/book/${id}/chapter/${c.number}`} className="hover:underline"><strong className="text-navy-700">Chapter {c.number}</strong>{c.summary && <span className="text-stone-600"> · {c.summary}</span>}</Link>
                 <span className="flex shrink-0 items-center gap-2">
                   {c.due_date && <span className="text-xs text-stone-500">Due {c.due_date}</span>}
                   <ChapterStatus status={c.status} />

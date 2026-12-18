@@ -96,7 +96,7 @@ export function ChapterEditor(p: Props) {
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
-          <div className="h-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-navy-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
         <textarea
           className="input min-h-[60vh] font-serif text-base leading-relaxed"
@@ -129,7 +129,7 @@ export function ChapterEditor(p: Props) {
           <h2 className="font-semibold">Your plan for this chapter</h2>
           <p className="mt-1 text-stone-700">{p.summary || "No outline line for this chapter."}</p>
           <details className="mt-2">
-            <summary className="cursor-pointer text-indigo-700">Characters</summary>
+            <summary className="cursor-pointer text-navy-700">Characters</summary>
             <p className="mt-1 whitespace-pre-wrap text-stone-700">{p.characters}</p>
           </details>
         </div>

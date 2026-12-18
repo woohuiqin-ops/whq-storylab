@@ -46,10 +46,10 @@ async function ChapterLoader({ params }: { params: Promise<{ n: string }> }) {
       <Header name={me.full_name} role="student" />
       <main className="mx-auto w-full max-w-6xl px-4 py-8">
         <div className="flex items-center justify-between text-sm">
-          <Link href="/student" className="text-indigo-700 underline">← My book</Link>
+          <Link href="/student" className="text-navy-700 underline">← My book</Link>
           <span className="flex gap-3">
-            {number > 1 && <Link className="text-indigo-700 underline" href={`/student/chapter/${number - 1}`}>Previous chapter</Link>}
-            {number < book.chapter_count && <Link className="text-indigo-700 underline" href={`/student/chapter/${number + 1}`}>Next chapter</Link>}
+            {number > 1 && <Link className="text-navy-700 underline" href={`/student/chapter/${number - 1}`}>Previous chapter</Link>}
+            {number < book.chapter_count && <Link className="text-navy-700 underline" href={`/student/chapter/${number + 1}`}>Next chapter</Link>}
           </span>
         </div>
         <h1 className="mt-2 text-2xl font-bold">Chapter {number}</h1>
