@@ -5,6 +5,7 @@ import { BookStatus, pace } from "@/components/status";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createGroup } from "@/app/actions/teacher";
+import { ClassRow } from "./class-row";
 
 export default function TeacherPage() {
   return (
@@ -136,10 +137,7 @@ async function TeacherHome() {
             {(groups ?? []).length === 0 && <p className="mt-2 text-sm text-stone-600">No classes yet.</p>}
             <ul className="mt-3 space-y-2">
               {(groups ?? []).map((g) => (
-                <li key={g.id} className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-sm">
-                  <span>{g.name} · {(g.group_members as unknown[]).length} students</span>
-                  <span>Code: <strong className="font-mono tracking-wider">{g.join_code}</strong></span>
-                </li>
+                <ClassRow key={g.id} id={g.id} name={g.name} code={g.join_code} students={(g.group_members as unknown[]).length} />
               ))}
             </ul>
           </div>

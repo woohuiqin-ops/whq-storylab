@@ -16,7 +16,10 @@ export default function LoginPage() {
           <input className="input" id="email" name="email" type="email" required autoComplete="email" />
         </div>
         <div>
-          <label className="label" htmlFor="password">Password</label>
+          <div className="flex items-center justify-between">
+            <label className="label" htmlFor="password">Password</label>
+            <Link href="/forgot-password" className="mb-1 text-xs text-indigo-700 underline">Forgot password?</Link>
+          </div>
           <input className="input" id="password" name="password" type="password" required autoComplete="current-password" />
         </div>
         {state?.error && <p className="text-sm text-red-600">{state.error}</p>}

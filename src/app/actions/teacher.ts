@@ -57,3 +57,24 @@ export async function addTeacherComment(bookId: string, formData: FormData) {
   await supabase.from("comments").insert({ book_id: bookId, chapter_id: chapterId, author_id: me.id, body });
   revalidatePath(`/teacher/book/${bookId}`, "layout");
 }
+
+export async function renameGroup(groupId: string, name: string): Promise<{ error?: string }> {
+  const me = await requireProfile("teacher");
+  const clean = name.trim();
+  if (!clean) return { error: "Please enter a class name." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("groups").update({ name: clean }).eq("id", groupId).eq("teacher_id", me.id);
+  if (error) return { error: "Could not rename the class." };
+  revalidatePath("/teacher");
+  return {};
+}
+
+/** Deletes a class. Students stay, with their books and chapters; they just leave the class. */
+export async function deleteGroup(groupId: string): Promise<{ error?: string }> {
+  const me = await requireProfile("teacher");
+  const supabase = await createClient();
+  const { error } = await supabase.from("groups").delete().eq("id", groupId).eq("teacher_id", me.id);
+  if (error) return { error: "Could not delete the class." };
+  revalidatePath("/teacher");
+  return {};
+}
