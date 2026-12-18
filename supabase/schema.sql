@@ -155,7 +155,9 @@ create policy "write comments on visible books" on public.comments for insert
   with check (author_id = auth.uid() and (public.owns_book(book_id) or public.teaches_book(book_id)));
 
 -- ai_usage: written by the server with the service key; teachers can read totals
-create policy "teachers read usage" on public.ai_usage for select using (public.is_teacher());
+create policy "teachers read own students usage" on public.ai_usage for select using (
+  exists (select 1 from public.group_members m join public.groups g on g.id = m.group_id
+          where m.student_id = ai_usage.user_id and g.teacher_id = auth.uid()));
 
 -- Create a profile automatically at sign-up from the metadata the app sends.
 -- Teacher accounts need the teacher code, checked in the app before sign-up.
