@@ -20,7 +20,7 @@ async function PrintView({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const { book, viewer } = data;
   const complete = book.status === "complete";
-  const images = await signedImageUrls([book.cover_image, ...book.chapters.map((c) => c.illustration)]);
+  const images = await signedImageUrls([book.cover_image, ...book.chapters.flatMap((c) => c.illustrations)]);
 
   return (
     <div className="book-print bg-stone-200">

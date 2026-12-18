@@ -20,7 +20,7 @@ async function FinishLoader() {
   const supabase = await createClient();
   const { data: book } = await supabase
     .from("books")
-    .select("id, title, genre, status, author_name, dedication, about_author, blurb, cover_style, cover_image")
+    .select("id, title, genre, format, status, author_name, dedication, about_author, blurb, cover_style, cover_image")
     .eq("student_id", me.id)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -28,10 +28,10 @@ async function FinishLoader() {
   if (!book || !["finishing", "book_submitted", "complete"].includes(book.status)) redirect("/student");
   const { data: chapters } = await supabase
     .from("chapters")
-    .select("number, illustration")
+    .select("number, summary, illustrations")
     .eq("book_id", book.id)
     .order("number");
-  const images = await signedImageUrls([book.cover_image, ...(chapters ?? []).map((c) => c.illustration)]);
+  const images = await signedImageUrls([book.cover_image, ...(chapters ?? []).flatMap((c) => c.illustrations as string[])]);
 
   return (
     <>
@@ -46,7 +46,12 @@ async function FinishLoader() {
           genre={book.genre}
           status={book.status}
           coverUrl={book.cover_image ? images[book.cover_image] : undefined}
-          chapters={(chapters ?? []).map((c) => ({ number: c.number, url: c.illustration ? images[c.illustration] : undefined }))}
+          isComic={book.format === "comic"}
+          chapters={(chapters ?? []).map((c) => ({
+            number: c.number,
+            summary: c.summary,
+            pictures: (c.illustrations as string[]).map((path) => ({ path, url: images[path] })),
+          }))}
           initial={{
             author_name: book.author_name || me.full_name,
             dedication: book.dedication,

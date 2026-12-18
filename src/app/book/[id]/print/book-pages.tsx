@@ -8,7 +8,7 @@ export function BookPages({ book, images = {} }: { book: FullBook; images?: Reco
   const year = (book.approved_at ? new Date(book.approved_at) : new Date()).getFullYear();
   const cover = coverSvg({ title: book.title, author: book.author_name, genre: book.genre, style: book.cover_style });
   return (
-    <article className="mx-auto max-w-[8.5in] py-8 print:py-0">
+    <article className={`mx-auto max-w-[8.5in] py-8 print:py-0 ${book.format === "comic" ? "comic" : ""}`}>
       {book.cover_image && images[book.cover_image] ? (
         <section className="page cover-page">
           <img src={images[book.cover_image]} alt={`Cover of ${book.title}`} />
@@ -40,9 +40,11 @@ export function BookPages({ book, images = {} }: { book: FullBook; images?: Reco
       {book.chapters.map((c) => (
         <section key={c.number} className="page chapter">
           <p className="chapter-label">Chapter {c.number}</p>
-          {c.illustration && images[c.illustration] && (
-            <img className="illustration" src={images[c.illustration]} alt={`Illustration for chapter ${c.number}`} />
-          )}
+          {c.illustrations
+            .filter((p) => images[p])
+            .map((p, i) => (
+              <img key={p} className="illustration" src={images[p]} alt={`Chapter ${c.number}, picture ${i + 1}`} />
+            ))}
           {paragraphs(c.content).map((p, i) => (
             <p key={i}>{p}</p>
           ))}

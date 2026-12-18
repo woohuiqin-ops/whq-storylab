@@ -14,7 +14,7 @@ export type FullBook = {
   cover_style: string;
   approved_at: string | null;
   cover_image: string | null;
-  chapters: { number: number; summary: string; content: string; illustration: string | null }[];
+  chapters: { number: number; summary: string; content: string; illustrations: string[] }[];
 };
 
 /**
@@ -38,7 +38,7 @@ export async function loadFullBook(id: string): Promise<{ book: FullBook; viewer
 
   const { data: chapters } = await supabase
     .from("chapters")
-    .select("number, summary, content, illustration")
+    .select("number, summary, content, illustrations")
     .eq("book_id", id)
     .order("number");
 

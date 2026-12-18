@@ -28,9 +28,17 @@ begin
 end;
 $$;
 
--- Student uploads: their own cover picture and one illustration per chapter.
+-- Student uploads: their own cover picture, and pictures for each chapter (comic pages or illustrations).
 alter table public.books add column if not exists cover_image text;
-alter table public.chapters add column if not exists illustration text;
+alter table public.chapters add column if not exists illustrations text[] not null default '{}';
+-- An earlier draft of this file had one picture per chapter; carry any over.
+do $$ begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'chapters' and column_name = 'illustration') then
+    execute 'update public.chapters set illustrations = array[illustration] where illustration is not null and illustrations = ''{}''';
+    alter table public.chapters drop column illustration;
+  end if;
+end $$;
 
 -- Private bucket. Files live at <book id>/<file name>.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

@@ -5,7 +5,9 @@ import { useState, useTransition } from "react";
 import { saveFinishing, type FinishDetails } from "@/app/actions/finish";
 import { callCoach } from "@/lib/coach-client";
 import { COVER_STYLES, coverSvg, type CoverStyle } from "@/lib/cover";
+import { ChapterPictures } from "./chapter-pictures";
 import { PictureUpload } from "./picture-upload";
+import { PromptHelper } from "./prompt-helper";
 
 type Props = {
   bookId: string;
@@ -14,10 +16,11 @@ type Props = {
   status: string;
   initial: FinishDetails;
   coverUrl?: string;
-  chapters: { number: number; url?: string }[];
+  isComic: boolean;
+  chapters: { number: number; summary: string; pictures: { path: string; url?: string }[] }[];
 };
 
-export function FinishForm({ bookId, title, genre, status, initial, coverUrl, chapters }: Props) {
+export function FinishForm({ bookId, title, genre, status, initial, coverUrl, isComic, chapters }: Props) {
   const router = useRouter();
   const [d, setD] = useState<FinishDetails>(initial);
   const [ideas, setIdeas] = useState<string | null>(null);
@@ -90,8 +93,9 @@ export function FinishForm({ bookId, title, genre, status, initial, coverUrl, ch
             <p className="mt-3 text-xs text-stone-500">
               Or upload your own cover, such as a drawing with your title on it. It replaces the designed cover.
             </p>
-            <div className="mt-2">
+            <div className="mt-2 space-y-2">
               <PictureUpload target="cover" label="My own cover picture" url={coverUrl} editable={editable} tall />
+              {editable && <PromptHelper target="cover" label="✨ Get prompts for a cover picture" />}
             </div>
           </div>
           <div>
@@ -121,16 +125,31 @@ export function FinishForm({ bookId, title, genre, status, initial, coverUrl, ch
           </div>
         </fieldset>
 
-        <section className="card space-y-3">
+        <section className="card space-y-4">
           <div>
-            <h2 className="font-semibold">Illustrations (optional)</h2>
+            <h2 className="font-semibold">{isComic ? "Comic pages" : "Illustrations (optional)"}</h2>
             <p className="text-sm text-stone-600">
-              Add one picture to the start of any chapter: a drawing you scanned or photographed. JPG or PNG.
+              {isComic
+                ? "Add the pictures for each chapter in reading order."
+                : "Add pictures to any chapter: your own drawings, or pictures you made with an image tool."}{" "}
+              The AI coach can write prompts you can paste into an image tool your teacher approves. Draw or generate
+              the pictures there, save them, then upload them here (JPG or PNG).
             </p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          {editable && (
+            <div className="rounded-lg border border-gold-300 bg-gold-50 p-3">
+              <p className="text-sm font-medium">Start with your characters</p>
+              <p className="text-xs text-stone-600">
+                Make a picture of each main character first, and use the same descriptions every time so they look the same on every page.
+              </p>
+              <div className="mt-1">
+                <PromptHelper target="characters" label="✨ Get character prompts" />
+              </div>
+            </div>
+          )}
+          <div className="space-y-3">
             {chapters.map((c) => (
-              <PictureUpload key={c.number} target={String(c.number)} label={`Chapter ${c.number}`} url={c.url} editable={editable} />
+              <ChapterPictures key={c.number} {...c} editable={editable} isComic={isComic} />
             ))}
           </div>
         </section>

@@ -28,6 +28,8 @@
 .book-print .back-cover { background: #001b43; color: #fff; }
 .book-print .back-cover h2 { color: #d69c34; }
 
+.book-print .comic .illustration { max-height: none; width: 100%; margin-bottom: 0.25in; }
+
 @media print {
   @page { size: A5; margin: 0; }
   body { background: #fff !important; }
@@ -39,5 +41,6 @@
   .book-print .back-cover { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .book-print .cover-page svg, .book-print .cover-page img { height: 209mm; width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; }
   .book-print .illustration { max-height: 95mm; }
+  .book-print .comic .illustration { max-height: 170mm; width: auto; break-inside: avoid; }
   .book-print .chapter { min-height: 0; }
 }

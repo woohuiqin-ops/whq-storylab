@@ -8,7 +8,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/book/[id]/epub"
   if (data.book.status !== "complete") {
     return new Response("This book can be downloaded once the teacher approves it.", { status: 403 });
   }
-  const images = await downloadImages([data.book.cover_image, ...data.book.chapters.map((c) => c.illustration)]);
+  const images = await downloadImages([data.book.cover_image, ...data.book.chapters.flatMap((c) => c.illustrations)]);
   const { bytes, filename } = await buildEpub(data.book, images);
   return new Response(bytes as BodyInit, {
     headers: {

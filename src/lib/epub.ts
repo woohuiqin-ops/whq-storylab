@@ -39,14 +39,16 @@ export async function buildEpub(
     const m = media(coverPath);
     extra.push({ id: "cover-image", href: `images/cover.${m.ext}`, type: m.type, data: images[coverPath], props: "cover-image" });
   }
-  const illus: Record<number, string> = {};
+  const illus: Record<number, string[]> = {};
   for (const c of book.chapters) {
-    if (c.illustration && images[c.illustration]) {
-      const m = media(c.illustration);
-      const href = `images/chapter-${c.number}.${m.ext}`;
-      extra.push({ id: `img-ch${c.number}`, href, type: m.type, data: images[c.illustration] });
-      illus[c.number] = href;
-    }
+    illus[c.number] = [];
+    c.illustrations.forEach((p, i) => {
+      if (!images[p]) return;
+      const m = media(p);
+      const href = `images/chapter-${c.number}-${i + 1}.${m.ext}`;
+      extra.push({ id: `img-ch${c.number}-${i + 1}`, href, type: m.type, data: images[p] });
+      illus[c.number].push(href);
+    });
   }
 
   const title = book.title || "Untitled";
@@ -62,7 +64,7 @@ export async function buildEpub(
   ];
   if (book.dedication) items.push({ id: "dedication", file: "dedication.xhtml", title: "Dedication", body: `<div class="dedication">${paras(book.dedication, "center")}</div>` });
   for (const c of book.chapters) {
-    items.push({ id: `ch${c.number}`, file: `chapter-${c.number}.xhtml`, title: `Chapter ${c.number}`, body: `<h1 class="chapter">Chapter ${c.number}</h1>\n${illus[c.number] ? `<div class="illustration"><img src="${illus[c.number]}" alt="Illustration for chapter ${c.number}"/></div>\n` : ""}${paras(c.content)}` });
+    items.push({ id: `ch${c.number}`, file: `chapter-${c.number}.xhtml`, title: `Chapter ${c.number}`, body: `<h1 class="chapter">Chapter ${c.number}</h1>\n${illus[c.number].map((h, i) => `<div class="illustration"><img src="${h}" alt="Chapter ${c.number}, picture ${i + 1}"/></div>\n`).join("")}${paras(c.content)}` });
   }
   if (book.about_author) items.push({ id: "about", file: "about.xhtml", title: "About the author", body: `<div class="about"><h2>About the author</h2>${paras(book.about_author)}</div>` });
   if (book.blurb) items.push({ id: "blurb", file: "blurb.xhtml", title: "About this book", body: `<div class="blurb"><h2>${x(title)}</h2>${paras(book.blurb)}</div>` });

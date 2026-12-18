@@ -9,7 +9,8 @@ export const maxDuration = 60;
 type Body =
   | { kind: "idea"; field: PlanField; plan: Plan }
   | { kind: "review"; number: number; content: string }
-  | { kind: "blurb" };
+  | { kind: "blurb" }
+  | { kind: "image_prompts"; target: string };
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -70,6 +71,61 @@ export async function POST(request: Request) {
       instructions:
         "Help the student write the back-cover blurb for their finished book. Give 2 short options (60 to 90 words each), labelled Option 1 and Option 2. Hook the reader with the main character and the central problem, and don't reveal the ending. The student will choose one and edit it.",
       input: `Title: ${book.title}\nGenre: ${book.genre}\nFormat: ${book.format}\nPlot: ${book.plot}\nCharacters: ${book.characters}\nChapters:\n${(chapters ?? []).map((c) => `${c.number}. ${c.summary}`).join("\n")}`,
+    });
+    return new Response(stream, { headers });
+  }
+
+  if (body.kind === "image_prompts") {
+    const target = String(body.target ?? "");
+    if (target !== "characters" && target !== "cover" && !/^\d+$/.test(target)) {
+      return new Response("Unknown request.", { status: 400 });
+    }
+    const { data: book } = await supabase
+      .from("books")
+      .select("id, title, genre, plot, characters, settings, format, target_length")
+      .eq("student_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+    if (!book) return new Response("No book found.", { status: 400 });
+    const isComic = book.format === "comic";
+    const about = `Title: ${book.title}\nGenre: ${book.genre}\nFormat: ${isComic ? "comic" : "novel"}\nPlot: ${book.plot}\nCharacters: ${book.characters}\nSettings: ${book.settings}`;
+
+    const common = `The student will paste your prompts into a separate image-generating AI tool, then upload the pictures into their book. Write prompts, not story text.
+Rules for every prompt:
+- One prompt per numbered item, in a plain paragraph the student can copy. No markdown inside a prompt.
+- Start every prompt with the same art-style line, so all pictures match. Choose a style that suits the genre (for example "Colourful children's comic style, clean ink lines, soft shading").
+- Describe each character with the same fixed details every time (age, hair, clothes, colours), taken from the student's plan.
+- Keep everything age-appropriate and kind. No real people, brands or copyrighted characters.
+- Image tools write text badly, so ask for no words or letters in the picture, and leave room for speech bubbles where needed.
+After the prompts, add one short tip for the student.`;
+
+    let instructions: string;
+    let input = about;
+    if (target === "characters") {
+      instructions = `${common}\nWrite one character-sheet prompt for each main character (at most 5): full body, plain background, front view, with a fixed description the student should reuse in later prompts. Under each prompt, add a line starting "Reuse:" with a one-sentence description of that character to paste into later prompts.`;
+    } else if (target === "cover") {
+      instructions = `${common}\nWrite 2 different cover picture prompts (portrait, 2:3) that show the main character and the story's mood without spoiling the ending. Leave clear empty space at the top for the title, which the student adds afterwards.`;
+    } else {
+      const { data: chapter } = await supabase
+        .from("chapters")
+        .select("number, summary, content")
+        .eq("book_id", book.id)
+        .eq("number", Number(target))
+        .single();
+      if (!chapter) return new Response("Chapter not found.", { status: 400 });
+      if (!chapter.content.trim()) return new Response("This chapter has no writing yet.", { status: 400 });
+      input = `${about}\n\nChapter ${chapter.number}${chapter.summary ? ` (${chapter.summary})` : ""}:\n${chapter.content.slice(0, 15000)}`;
+      instructions = isComic
+        ? `${common}\nThe chapter is written as a comic script with dialogue. Break it into panels in story order (at most 12 panels). For each panel give: "Panel N", one image prompt (setting, characters and their positions, action, expressions, camera angle), then a line "Speech:" listing who says what, so the student can add bubbles later. Keep each character's description identical in every panel.`
+        : `${common}\nPick the 2 most exciting or important moments in this chapter and write one illustration prompt for each (landscape, 3:2). Say in one line before each prompt which moment it shows.`;
+    }
+    const stream = streamCoach({
+      userId: user.id,
+      kind: `image_prompts:${target === "characters" || target === "cover" ? target : "chapter"}`,
+      maxTokens: isComic && /^\d+$/.test(target) ? 6000 : 3000,
+      instructions,
+      input,
     });
     return new Response(stream, { headers });
   }
